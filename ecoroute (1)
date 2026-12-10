@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>EcoRoute</title>
+<meta name="claude:search" content="EcoRoute adalah kalkulator emisi CO₂ transportasi dengan ilustrasi kota hijau. Pengguna memilih moda dan jarak, lalu melihat emisi, setara pohon, skor ramah lingkungan, grafik perbandingan, riwayat perjalanan, dan tips. Bernuansa langit biru dan hijau daun.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef6f1;--card:#fff;--ink:#12281e;--mute:#58695f;--line:#d3e0d8;--pine:#1b6b4a;--leaf:#52b46b;--lime:#b9e26f;--sun:#ffc94a;--sky:#d8f0f5;--warn:#c4552d;--onpine:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a13;--card:#16271d;--ink:#e6f0e9;--mute:#9db3a4;--line:#2a4234;--pine:#6fd49a;--sky:#17303a;--warn:#f08a64;--onpine:#0e1a13}}
+:root[data-theme="dark"]{--bg:#0e1a13;--card:#16271d;--ink:#e6f0e9;--mute:#9db3a4;--line:#2a4234;--pine:#6fd49a;--sky:#17303a;--warn:#f08a64;--onpine:#0e1a13}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.logo{font:700 1.35rem Georgia,serif;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+nav div a{margin-left:16px;color:var(--mute);text-decoration:none;font-size:.92rem}
+nav a:hover{color:var(--pine)}
+a:focus-visible,button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--pine);outline-offset:2px}
+.hero{background:linear-gradient(180deg,var(--sky),var(--bg));padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:center;padding-bottom:10px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+h1{font:700 2.7rem/1.08 Georgia,serif;margin:10px 0 12px;letter-spacing:-.02em}
+.lead{color:var(--mute);max-width:46ch;margin:0 0 20px}
+.btn{display:inline-block;background:var(--pine);color:var(--onpine);border:0;border-radius:999px;padding:12px 24px;font:700 1rem inherit;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--pine);border:2px solid var(--pine);margin-left:8px}
+.hero svg{width:100%;height:auto;display:block}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin:-6px 0 8px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem}
+section{padding:36px 0 6px}
+h2{font:700 1.7rem/1.2 Georgia,serif;margin:0 0 6px}
+.sec-sub{color:var(--mute);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 18px rgba(20,60,40,.07)}
+h3{margin:0 0 10px;font-size:1.05rem}
+label.f{display:block;font-weight:700;font-size:.88rem;margin:12px 0 4px}
+input[type=number]{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:480px){.modes{grid-template-columns:repeat(3,1fr)}}
+.mode input{position:absolute;opacity:0;pointer-events:none}
+.mode span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:.74rem;text-align:center;background:var(--bg);height:100%}
+.mode svg{width:30px;height:30px;stroke:var(--mute);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mode input:checked+span{border-color:var(--pine);background:var(--lime);color:#12281e}
+.mode input:checked+span svg{stroke:#12281e}
+.mode input:focus-visible+span{outline:2px solid var(--pine);outline-offset:2px}
+.err{color:var(--warn);font-size:.88rem;min-height:1.3em;margin:8px 0 0}
+.btn.full{width:100%;margin-top:14px;border-radius:12px}
+.score{display:flex;align-items:center;gap:14px}
+.badge{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 1.6rem Georgia,serif;color:#12281e;flex:none}
+.big{font:700 2.5rem/1 Georgia,serif}.big small{font:400 .9rem "Trebuchet MS",sans-serif;color:var(--mute)}
+.eq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.eq div{background:var(--bg);border-radius:12px;padding:10px;font-size:.84rem}
+.eq b{display:block;font:700 1.25rem Georgia,serif}
+.trees{margin-top:10px;line-height:1.1;font-size:1.15rem;min-height:1.4em}
+.hint{color:var(--mute);font-size:.86rem;margin:8px 0 0}
+.bar{display:grid;grid-template-columns:104px 1fr 76px;gap:8px;align-items:center;margin:8px 0;font-size:.88rem}
+.track{background:var(--bg);border-radius:8px;height:22px;overflow:hidden}
+.fill{height:100%;background:var(--line);border-radius:8px;transition:width .5s}
+.bar.sel .fill{background:var(--pine)}.bar.best .fill{background:var(--leaf)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:860px){.tips{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.tips{grid-template-columns:1fr}}
+.tip svg{width:44px;height:44px;margin-bottom:6px}
+.tip p{margin:0;font-size:.88rem;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+.formula{background:var(--bg);border-left:5px solid var(--leaf);border-radius:8px;padding:12px 16px;font:700 1.1rem Georgia,serif;margin:8px 0 12px}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.hist{list-style:none;margin:0;padding:0}
+.linkbtn{background:none;border:0;color:var(--warn);cursor:pointer;font:inherit;font-size:.85rem;padding:0;margin-top:8px}
+footer{margin-top:40px;background:var(--pine);color:var(--onpine);padding:26px 0;font-size:.85rem}
+footer a{color:inherit}
+footer ol{margin:8px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap">
+<nav style="grid-column:1/-1">
+  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#52b46b"/><path d="M9 21c0-8 6-12 15-12 0 9-5 15-13 15" fill="#b9e26f"/><path d="M9 24c3-6 7-9 12-11" stroke="#1b6b4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>EcoRoute</a>
+  <div><a href="#hitung">Hitung</a><a href="#tips">Tips</a><a href="#metode">Metode</a></div>
+</nav>
+<div id="top">
+  <h1>Seberapa hijau perjalananmu hari ini?</h1>
+  <p class="lead">EcoRoute menghitung estimasi emisi CO₂ dari jarak dan moda transportasi, lalu menunjukkan pilihan yang lebih ringan bagi bumi.</p>
+  <a class="btn" href="#hitung">Mulai hitung</a><a class="btn ghost" href="#metode">Cara kerja</a>
+</div>
+<svg viewBox="0 0 520 330" role="img" aria-label="Ilustrasi kota hijau dengan bus listrik, pohon, dan matahari">
+  <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe7f2"/><stop offset="1" stop-color="#eaf7ee"/></linearGradient></defs>
+  <rect width="520" height="330" rx="26" fill="url(#sk)"/>
+  <circle cx="420" cy="70" r="36" fill="#ffc94a"/><circle cx="420" cy="70" r="50" fill="#ffc94a" opacity=".25"/>
+  <g fill="#fff" opacity=".9"><ellipse cx="110" cy="64" rx="46" ry="14"/><ellipse cx="140" cy="54" rx="30" ry="14"/><ellipse cx="300" cy="100" rx="38" ry="11"/><ellipse cx="322" cy="92" rx="24" ry="11"/></g>
+  <path d="M0 230 Q90 150 190 205 T380 190 T520 215 V330 H0Z" fill="#8fd19e"/>
+  <path d="M0 250 Q120 200 240 240 T520 235 V330 H0Z" fill="#52b46b"/>
+  <g fill="#9bb7c4"><rect x="40" y="160" width="26" height="80"/><rect x="72" y="140" width="30" height="100"/><rect x="108" y="172" width="22" height="68"/></g>
+  <g fill="#e9f6fb" opacity=".9"><rect x="46" y="170" width="6" height="8"/><rect x="56" y="170" width="6" height="8"/><rect x="80" y="152" width="6" height="8"/><rect x="90" y="152" width="6" height="8"/><rect x="80" y="170" width="6" height="8"/></g>
+  <rect y="262" width="520" height="68" fill="#41505a"/><rect y="262" width="520" height="6" fill="#6b7c86"/>
+  <g fill="#fff"><rect x="20" y="296" width="40" height="5"/><rect x="100" y="296" width="40" height="5"/><rect x="180" y="296" width="40" height="5"/><rect x="260" y="296" width="40" height="5"/><rect x="340" y="296" width="40" height="5"/><rect x="420" y="296" width="40" height="5"/></g>
+  <g><rect x="170" y="215" width="170" height="64" rx="12" fill="#1b6b4a"/><rect x="180" y="226" width="30" height="22" rx="3" fill="#d8f0f5"/><rect x="216" y="226" width="30" height="22" rx="3" fill="#d8f0f5"/><rect x="252" y="226" width="30" height="22" rx="3" fill="#d8f0f5"/><rect x="288" y="226" width="40" height="40" rx="3" fill="#d8f0f5"/><rect x="170" y="258" width="170" height="5" fill="#b9e26f"/>
+  <circle cx="205" cy="280" r="13" fill="#222"/><circle cx="205" cy="280" r="5" fill="#ccc"/><circle cx="305" cy="280" r="13" fill="#222"/><circle cx="305" cy="280" r="5" fill="#ccc"/>
+  <path d="M255 200l-8 12h10l-6 12 14-16h-10l6-8z" fill="#ffc94a"/></g>
+  <g><rect x="436" y="196" width="10" height="56" fill="#7a5a3a"/><circle cx="441" cy="180" r="32" fill="#2f9a56"/><circle cx="420" cy="196" r="20" fill="#3fae68"/><circle cx="464" cy="198" r="20" fill="#3fae68"/></g>
+  <g><rect x="146" y="214" width="8" height="40" fill="#7a5a3a"/><circle cx="150" cy="202" r="22" fill="#3fae68"/></g>
+  <g fill="#8fd19e" opacity=".9"><path d="M385 110 q10-12 20 0 q-10 12-20 0z"/><path d="M60 100 q8-10 16 0 q-8 10-16 0z"/></g>
+</svg>
+</div>
+</header>
+
+<main class="wrap">
+<div class="facts" style="margin-top:14px"><span class="fact">7 pilihan moda</span><span class="fact">Rumus transparan</span><span class="fact">Tanpa login, tanpa data pribadi</span></div>
+
+<section id="hitung">
+<h2>Hitung emisimu</h2>
+<p class="sec-sub">Pilih moda, isi jarak, dan lihat hasilnya langsung.</p>
+<div class="grid">
+  <div class="card">
+    <h3>Data perjalanan</h3>
+    <div class="modes" id="modes" role="radiogroup" aria-label="Moda transportasi"></div>
+    <label class="f" for="dist">Jarak sekali jalan (km)</label>
+    <input id="dist" type="number" inputmode="decimal" min="0" step="0.1" placeholder="contoh: 12.5">
+    <div class="row">
+      <div><label class="f" for="trips">Perjalanan per hari</label><input id="trips" type="number" min="1" step="1" value="2"></div>
+      <div><label class="f" for="days">Hari per minggu</label><input id="days" type="number" min="1" max="7" step="1" value="5"></div>
+    </div>
+    <button class="btn full" id="go" type="button">Hitung emisi</button>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+  <div class="card" aria-live="polite">
+    <h3>Hasil</h3>
+    <p id="empty" class="hint">Hasil akan muncul di sini setelah kamu menekan Hitung emisi.</p>
+    <div id="res" hidden>
+      <div class="score"><div class="badge" id="badge">A</div><div><div class="big"><span id="r1">0</span> <small>kg CO₂ per perjalanan</small></div><div id="rl" class="hint" style="margin:2px 0 0"></div></div></div>
+      <div class="eq">
+        <div><b id="rw">0</b>kg CO₂ per minggu</div>
+        <div><b id="ry">0</b>kg CO₂ per tahun</div>
+        <div><b id="rt">0</b>pohon untuk menyerap emisi setahun</div>
+        <div><b id="rs">0</b>kg CO₂ hemat per tahun vs mobil bensin</div>
+      </div>
+      <div class="trees" id="trees" aria-hidden="true"></div>
+      <p id="r4" style="margin:12px 0 0;font-weight:700"></p>
+      <button class="btn ghost full" style="margin-left:0" id="save" type="button">Simpan ke riwayat</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="chartSec" hidden>
+<h2>Perbandingan antar moda</h2>
+<p class="sec-sub">Jarak yang sama, moda berbeda. Hijau tua adalah pilihanmu, hijau muda yang terendah.</p>
+<div class="card" id="chart"></div>
+</section>
+
+<section id="riwayat">
+<h2>Riwayat perjalanan</h2>
+<div class="card"><ul class="hist" id="hist"></ul><p class="hint" id="histEmpty">Belum ada perjalanan tersimpan.</p><p id="histTotal" style="font-weight:700;margin:10px 0 0"></p><button class="linkbtn" id="clear" type="button" hidden>Hapus riwayat</button></div>
+</section>
+
+<section id="tips">
+<h2>Cara menurunkan emisi</h2>
+<p class="sec-sub">Tiga strategi dekarbonisasi transportasi yang dibahas IESR, ditambah satu kebiasaan kecil.</p>
+<div class="tips">
+  <div class="card tip"><svg viewBox="0 0 44 44" fill="none" stroke="#1b6b4a" stroke-width="2.4" stroke-linecap="round"><circle cx="22" cy="22" r="17"/><path d="M12 32L32 12"/></svg><h3>Kurangi perjalanan</h3><p>Gabungkan urusan dalam satu rute atau pilih kerja dan belajar daring bila memungkinkan.</p></div>
+  <div class="card tip"><svg viewBox="0 0 44 44" fill="none" stroke="#1b6b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="9" width="28" height="24" rx="6"/><path d="M8 22h28M14 33l-3 4M30 33l3 4"/><circle cx="15" cy="27" r="1.5"/><circle cx="29" cy="27" r="1.5"/></svg><h3>Pindah moda</h3><p>Ganti kendaraan pribadi dengan KRL, bus, atau bus listrik untuk rute rutin.</p></div>
+  <div class="card tip"><svg viewBox="0 0 44 44" fill="none" stroke="#1b6b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6L12 25h9l-2 13 13-20h-9z"/></svg><h3>Kendaraan efisien</h3><p>Rawat kendaraan, jaga tekanan ban, dan pertimbangkan kendaraan listrik.</p></div>
+  <div class="card tip"><svg viewBox="0 0 44 44" fill="none" stroke="#1b6b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="9" r="4"/><path d="M22 14v12M22 20l-8 5M22 20l8 5M22 26l-6 12M22 26l6 12"/></svg><h3>Jalan kaki dan bersepeda</h3><p>Untuk jarak dekat, ini pilihan tanpa emisi langsung dan baik untuk kesehatan.</p></div>
+</div>
+</section>
+
+<section id="metode">
+<h2>Metode dan faktor emisi</h2>
+<div class="card">
+  <p style="margin:0">EcoRoute memakai pendekatan berbasis aturan (rule-based), tanpa machine learning.</p>
+  <div class="formula">CO₂ (kg) = Jarak (km) × Faktor emisi (g/km) ÷ 1000</div>
+  <div class="scroll"><table id="tbl"><thead><tr><th>Moda</th><th>g CO₂ / km</th><th>Skor</th><th>Catatan</th></tr></thead><tbody></tbody></table></div>
+  <p class="hint">Faktor emisi bersifat ilustratif per penumpang. Hasil adalah estimasi dan bukan pengukuran. Satu pohon diasumsikan menyerap sekitar 21 kg CO₂ per tahun, nilai pendekatan yang umum dipakai.</p>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<strong>EcoRoute</strong> · Proyek AI, SDG 13 Climate Action
+<ol>
+<li>Kementerian Perhubungan RI (2026). Dari KRL hingga Bus Listrik, Langkah Indonesia Mengejar Udara Lebih Bersih.</li>
+<li>Kementerian ESDM RI (2024). Indonesia Tekankan Urgensi Dekarbonisasi Sektor Transportasi.</li>
+<li>Kompas.com (2024). IESR Ungkap 3 Strategi Dekarbonisasi Transportasi untuk Pangkas Emisi Gas Rumah Kaca.</li>
+</ol></div></footer>
+
+<script>
+// Faktor emisi: gram CO2 per km per penumpang (ILUSTRATIF, ganti dengan sumber resmi)
+const MODES=[
+ {id:"mobil",name:"Mobil bensin",ef:192,note:"1 penumpang",ic:'<path d="M3 15l2-6a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 6v4h-3v-2H6v2H3z"/><circle cx="7.5" cy="14.5" r="1"/><circle cx="16.5" cy="14.5" r="1"/>'},
+ {id:"motor",name:"Motor",ef:84,note:"1 penumpang",ic:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-6h5l3 6M10 10l-1-3h-2M14 10l1-3h2"/>'},
+ {id:"bus",name:"Bus diesel",ef:105,note:"rata-rata per penumpang",ic:'<rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 12h16M7 18v2M17 18v2"/><circle cx="8" cy="15" r=".8"/><circle cx="16" cy="15" r=".8"/>'},
+ {id:"busev",name:"Bus listrik",ef:45,note:"bergantung bauran listrik",ic:'<rect x="4" y="4" width="16" height="14" rx="3"/><path d="M13 7l-3 4h4l-3 4M7 18v2M17 18v2"/>'},
+ {id:"krl",name:"KRL / kereta",ef:41,note:"listrik, per penumpang",ic:'<rect x="6" y="3" width="12" height="15" rx="3"/><path d="M6 11h12M9 18l-2 3M15 18l2 3"/><circle cx="9.5" cy="14.5" r=".8"/><circle cx="14.5" cy="14.5" r=".8"/>'},
+ {id:"sepeda",name:"Sepeda",ef:0,note:"tanpa emisi langsung",ic:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h4l4 8M10 8H8M14 8l-3 8"/>'},
+ {id:"jalan",name:"Jalan kaki",ef:0,note:"tanpa emisi langsung",ic:'<circle cx="12" cy="5" r="2"/><path d="M12 8v6M12 10l-4 3M12 10l4 3M12 14l-3 6M12 14l3 6"/>'}
+];
+const KG_POHON=21;
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>n.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+const emisiKg=(km,ef)=>km*ef/1000;
+function skor(ef){ if(ef===0)return["A+","#52b46b","Tanpa emisi langsung"]; if(ef<=50)return["A","#7ccf72","Sangat rendah"]; if(ef<=100)return["B","#cde66a","Rendah"]; if(ef<=150)return["C","#ffc94a","Sedang"]; return["D","#ff9a6b","Tinggi"]; }
+let riwayat=[];
+try{ riwayat=JSON.parse(localStorage.getItem("ecoroute")||"[]"); if(!Array.isArray(riwayat))riwayat=[]; }catch(e){ riwayat=[]; }
+function simpanLS(){ try{ localStorage.setItem("ecoroute",JSON.stringify(riwayat)); }catch(e){} }
+
+MODES.forEach((m,i)=>{
+  const l=document.createElement("label"); l.className="mode";
+  l.innerHTML='<input type="radio" name="mode" value="'+m.id+'"'+(i===0?" checked":"")+'><span><svg viewBox="0 0 24 24" aria-hidden="true">'+m.ic+'</svg>'+m.name+'</span>';
+  $("modes").appendChild(l);
+  const s=skor(m.ef), tr=document.createElement("tr");
+  tr.innerHTML="<td>"+m.name+"</td><td>"+m.ef+"</td><td><b>"+s[0]+"</b> "+s[2]+"</td><td>"+m.note+"</td>";
+  $("tbl").tBodies[0].appendChild(tr);
+});
+const modeDipilih=()=>MODES.find(m=>m.id===document.querySelector('input[name=mode]:checked').value);
+let terakhir=null;
+
+function hitung(){
+  const km=parseFloat($("dist").value), trips=parseInt($("trips").value,10), days=parseInt($("days").value,10);
+  $("err").textContent="";
+  if(!(km>0)){$("err").textContent="Masukkan jarak lebih dari 0 km.";return;}
+  if(!(trips>=1)||!(days>=1&&days<=7)){$("err").textContent="Perjalanan per hari minimal 1, hari per minggu 1 sampai 7.";return;}
+  const m=modeDipilih(), kg=emisiKg(km,m.ef), minggu=kg*trips*days, tahun=minggu*52;
+  const ref=emisiKg(km,MODES[0].ef), hemat=Math.max(0,(ref-kg)*trips*days*52), pohon=tahun/KG_POHON, s=skor(m.ef);
+  terakhir={mode:m.name,km,kg,tahun};
+  $("empty").hidden=true;$("res").hidden=false;
+  $("r1").textContent=fmt(kg);$("rw").textContent=fmt(minggu);$("ry").textContent=fmt(tahun,1);
+  $("rt").textContent=fmt(pohon,1);$("rs").textContent=fmt(hemat,1);
+  $("badge").textContent=s[0];$("badge").style.background=s[1];$("rl").textContent="Skor "+s[0]+": "+s[2];
+  const n=Math.min(Math.ceil(pohon),20);
+  $("trees").textContent=n>0?"🌳".repeat(n)+(Math.ceil(pohon)>20?" …":""):"🌱";
+  const sorted=MODES.map(x=>({...x,kg:emisiKg(km,x.ef)})).sort((a,b)=>b.kg-a.kg);
+  const layak=MODES.filter(x=>x.ef<m.ef&&(km<=10||!["sepeda","jalan"].includes(x.id))&&(km<=3||x.id!=="jalan")).sort((a,b)=>a.ef-b.ef)[0];
+  $("r4").textContent=layak?"Saran: coba "+layak.name+", hemat sekitar "+fmt((kg-emisiKg(km,layak.ef))*trips*days*52,1)+" kg CO₂ per tahun.":"Pilihanmu sudah termasuk yang paling rendah emisi untuk jarak ini.";
+  const max=Math.max(...sorted.map(x=>x.kg),0.001), best=Math.min(...sorted.map(x=>x.kg));
+  $("chart").innerHTML="";
+  sorted.forEach(x=>{
+    const r=document.createElement("div"); r.className="bar"+(x.id===m.id?" sel":"")+(x.kg===best?" best":"");
+    const a=document.createElement("span");a.textContent=x.name;
+    const t=document.createElement("div");t.className="track";
+    const f=document.createElement("div");f.className="fill";f.style.width="0%";t.appendChild(f);
+    const v=document.createElement("b");v.textContent=fmt(x.kg)+" kg";
+    r.append(a,t,v);$("chart").appendChild(r);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.width=(x.kg/max*100)+"%";}));
+  });
+  $("chartSec").hidden=false;
+}
+function render(){
+  $("hist").innerHTML="";
+  riwayat.forEach(h=>{const li=document.createElement("li");const a=document.createElement("span");a.textContent=h.mode+", "+fmt(h.km,1)+" km";const b=document.createElement("b");b.textContent=fmt(h.kg)+" kg";li.append(a,b);$("hist").appendChild(li);});
+  $("histEmpty").hidden=riwayat.length>0;$("clear").hidden=riwayat.length===0;
+  const tot=riwayat.reduce((s,h)=>s+h.kg,0);
+  $("histTotal").textContent=riwayat.length?"Total semua perjalanan: "+fmt(tot)+" kg CO₂":"";
+}
+$("go").addEventListener("click",hitung);
+$("save").addEventListener("click",()=>{ if(!terakhir)return; riwayat.unshift({mode:terakhir.mode,km:terakhir.km,kg:terakhir.kg}); riwayat=riwayat.slice(0,10); simpanLS(); render(); });
+$("clear").addEventListener("click",()=>{riwayat=[];simpanLS();render();});
+["dist","trips","days"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")hitung();}));
+render();
+</script>
+</body>
+</html>
